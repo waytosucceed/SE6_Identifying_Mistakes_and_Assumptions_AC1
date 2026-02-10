@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Itim&display=swap" rel="stylesheet">
+    <title>Identifying Mistakes In Arguments/Conclusions</title>
+    <link rel="icon" type="image/x-icon" href="./assets/Logo_last.png" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: url("assets/Backgrounds.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            object-fit: cover;
+            min-height: 100vh;
+        }
+
+        #heading {
+            text-align: center;
+            background-color: whitesmoke;
+            padding: 10px 20px;
+            margin: 10px auto;
+            color: black;
+            font-size: 2em;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            width: fit-content;
+            border-radius: 10px;
+        }
+
+        .activity {
+            margin: 20px auto;
+            padding: 0 2%;
+            display: flex;
+            gap: 2%;
+            align-items: flex-start;
+        }
+
+        /* Question Buttons Sidebar - 6% */
+        .sidebar {
+            width: 100px;
+            height: fit-content;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h3 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .questionButtons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        
+       .qBtn {
+            padding: 12% 9%;
+            border: none;
+            border-radius: 10px;
+            background-color: #f5f5f5; /* Grayish white background */
+            color: black;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            width: 85%;
+            text-align: center;
+            box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.8); /* Dark shadow bottom right */
+            position: relative;
+        }
+
+        .qBtn:hover {
+            background-color: #e8e8e8;
+            transform: translateY(-1px);
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.7);
+        }
+
+        .qBtn.active {
+            background-color: #f5f5f5;
+            box-shadow: none; /* Remove shadow when active */
+            border: 3px solid #000; /* Dark black outline */
+            transform: translateY(2px); /* Pressed effect */
+        }
+
+        .qBtn:active {
+            box-shadow: none;
+            border: 3px solid #000;
+            transform: translateY(2px);
+        }
+
+        /* Story Section - 45% */
+        .storySection {
+            flex: 0 0 48%;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-height: 70vh;
+            min-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .storyContent {
+            font-size: 1.4em;
+            /* line-height: 1.8; */
+            color: #333;
+        }
+
+        .storyContent p {
+            margin-bottom: 15px;
+        }
+
+        .storyContent strong {
+            color: #667eea;
+        }
+
+        /* Question Section - 45% */
+        .questionSection {
+            flex: 0 0 42%;
+            display: flex;
+            flex-direction: column;
+           
+        }
+
+        .questionContainer {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+             max-height: 70vh;
+            min-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .questionText {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #333;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .optionGrid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .optionBtn {
+            padding: 20px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+            text-align: center;
+            position: relative;
+        }
+
+        .optionBtn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .optionBtn.correct {
+            background: #d4edda;
+            border-color: #4CAF50;
+            color: #155724;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .optionBtn.incorrect {
+            background: #f8d7da;
+            border-color: #f44336;
+            color: #721c24;
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .feedbackSection {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .feedbackText {
+            font-size: 1.2em;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .emoji {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        .nextBtn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nextBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .finalScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-radius: 20px;
+            color: white;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        /* Scrollbar styling */
+        .storySection::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .storySection::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        /* Question Container Scrollbar styling */
+        .questionContainer::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .questionContainer::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+        /* Final full screen mode */
+.fullscreen-final .sidebar,
+.fullscreen-final .storySection {
+    display: none !important;
+}
+
+.fullscreen-final .questionSection {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+.fullscreen-final .questionContainer {
+    max-height: none;
+    height: 70vh;
+}
+
+
+        /* Responsive design */
+        
+    </style>
+</head>
+
+<body>
+    <div class="header" style="
+      width: auto;
+      box-shadow: 5px 5px 10px rgb(0, 0, 0);
+      padding-bottom: 10px;
+      background-color: white;
+    ">
+    
+        <img src="./assets/Logo.png" width="5%" style="float: left; margin-top: 25px; text-align: left"
+            class="img-responsive" />
+        <span>
+            <img src="./assets/header.png" width="30%" height="" class="img-responsive" style="text-align: left" />
+        </span>
+    </div>
+    <audio id="correctSound" src="assets/points.mp3" preload="auto"></audio>
+<audio id="wrongSound" src="assets/fail.mp3" preload="auto"></audio>
+    <div>
+        <p id="heading">Identifying Mistakes In Arguments/Conclusions</p>
+    </div>
+
+    <div class="activity">
+        <!-- Left Sidebar - Question Buttons (6%) -->
+        <div class="sidebar">
+            <div class="questionButtons" id="questionButtons"></div>
+        </div>
+
+        <!-- Middle - Story Section (45%) -->
+        <div class="storySection">
+            <div class="storyContent" id="storyContent"></div>
+        </div>
+
+        <!-- Right - Question Section (45%) -->
+        <div class="questionSection">
+            <div class="questionContainer">
+                <div id="questionContent" class="questionContent"></div>
+
+                <div class="finalScreen" id="finalScreen" style="display:none;">
+                    <div>
+                        <h2>🎉 Well Done!</h2>
+                        <p>You've completed all questions!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        let selectedAnswer = null;
+        let data = [
+  {
+    "questionNo": "Q1",
+    "question": "The city of Singapore installs noise sensors to discourage loud motorcycle riding at night.<br>Riders caught breaking the noise limit receive heavy fines.<br>In the last two years, no riders have been fined.<br><br><b>Rahul says</b>:<br>“This shows the noise sensors are useless and should be removed.”<br><br>Which one of the following sentences shows the mistake Rahul has made?",
+    "options": [
+      "Riders may avoid speeding because of traffic police.",
+      "Riders may be following the rules because they know the sensors are there.",
+      "Motorcycles are quieter than before.",
+      "Fines may increase in the future."
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q2",
+    "question": "A train usually arrives at 8:30 a.m.<br><br><b>Leo says</b>: “The train arrived at 8:30 yesterday, so it will arrive at exactly that time every day.”<br><br>Which sentence shows Leo’s mistake?",
+    "options": [
+      "Schedules can change due to delays or conditions.",
+      "Trains stop at stations.",
+      "Passengers arrive early.",
+      "Railways use timetables."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q3",
+    "question": "Employees who send more emails are promoted more often.<br><br><b>Nina says</b>: “Sending lots of emails leads to promotion.”<br><br>Which sentence shows Nina’s mistake?",
+    "options": [
+      "Emails are used for communication.",
+      "Some jobs require writing skills.",
+      "Promotions depend on performance",
+      "Employees with senior roles may naturally send more emails."
+    ],
+    "correct": 3
+  },
+  {
+    "questionNo": "Q4",
+    "question": "<b>Daniel says</b>: “My coffee was cold today, so this café always serves cold coffee.”<br><br>Which sentence shows Daniel’s mistake?",
+    "options": [
+      "One experience does not represent all visits.",
+      "Coffee temperature depends on preference.",
+      "Cafés serve many drinks.",
+      "Staff work different shifts."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q5",
+    "question": "A survey in a school in Brazil found that students who drink coffee in the evening sleep fewer hours on average than students who do not.<br><br><b>Paulo says</b>: “This proves that drinking coffee in the evening stops students from sleeping well.”<br><br>Which one of the following sentences shows the mistake Paulo has made?",
+    "options": [
+      "It could be that students who already have trouble sleeping choose to drink coffee.",
+      "Some students may prefer tea instead of coffee.",
+      "Not all students drink coffee every evening.",
+      "Some students go to bed later on weekends."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q6",
+    "question": "To take part in a science competition in Germany, students must submit at least one project.<br><br><b>Nina says</b>: “Omar submitted a project this year, so he will definitely be selected for the competition.”<br><br>Which one of the following sentences shows the mistake Nina has made?",
+    "options": [
+      "Omar might decide not to attend the competition.",
+      "The competition might be cancelled.",
+      "Submitting a project may not be the only requirement for selection.",
+      "Some projects are more interesting than others."
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q7",
+    "question": "A library shelves books alphabetically by the author’s last name.<br>Maya notices that a book by Brown is placed before a book by Singh.<br><br><b>Mr Patel says</b>:<br>“Since Brown’s book comes before Singh’s book, Brown must have written his book earlier.”<br><br>Which sentence best explains the mistake Mr Patel has made?",
+    "options": [
+      "Some authors write more books than others.",
+      "Books can be placed on shelves by different librarians.",
+      "Alphabetical order does not show the time when something was done.",
+      "Readers may prefer certain authors."
+    ],
+    "correct": 2
+  },
+  {
+    "questionNo": "Q8",
+    "question": "In a cycling event in Italy, cyclists race in two stages.<br>Any cyclist who finishes in the top five in either stage qualifies for the final race.<br><br><b>Luca says</b>: “Maria finished ahead of Anna in the first stage, so if Anna qualifies for the final, Maria will too.”<br><br>Which one of the following sentences shows the mistake Luca has made?",
+    "options": [
+      "Maria might not perform as well in the second stage.",
+      "Anna may qualify based on her result in the second stage.",
+      "The cyclists may use different bicycles.",
+      "Maria may have more racing experience than Anna."
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q9",
+    "question": "A hospital report shows that people who visit doctors more often tend to report feeling more unwell.<br><br><b>Rashid says</b>: “Going to the doctor makes people sick.”<br><br>Which sentence best shows Rashid’s mistake?",
+    "options": [
+      "Doctors treat many different illnesses.",
+      "Some people avoid hospitals.",
+      "Not all illnesses require treatment.",
+      "People may visit doctors because they are already unwell."
+    ],
+    "correct": 3
+  },
+  {
+    "questionNo": "Q10",
+    "question": "To receive a certificate, students must submit their project on time.<br><br><b>Elena says</b>: “I submitted my project on time, so I will definitely receive the certificate.”<br><br>Which sentence shows Elena’s mistake?",
+    "options": [
+      "Some certificates are printed later.",
+      "Projects may also need to meet quality requirements.",
+      "Not all students submit projects.",
+      "Deadlines can change."
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q11",
+    "question": "Two runners, Anya and Pavel, train together. Over the season, they finish races in similar positions.<br><br><b>Their coach says</b>: “Anya finished ahead of Pavel today, so she must always be faster.”<br><br>Which sentence shows the coach’s mistake?",
+    "options": [
+      "Performance can vary from race to race.",
+      "Some races are longer than others.",
+      "Running requires stamina.",
+      "Athletes improve with practice."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q12",
+    "question": "Mr Tanaka wants to find out whether listening to classical music during study time helps students perform better in spelling tests.<br>He divides his class into two groups based on where they sit in the classroom.<br>For four weeks, students sitting near the windows listen to classical music while studying, and students sitting near the door study in silence.<br>After four weeks, the whole class takes a spelling test. On average, the students who listened to music scored higher than those who did not.<br><br><b>Mr Tanaka says</b>: “This proves that listening to classical music improves spelling skills.”<br><br>Which one of the following sentences shows the mistake Mr Tanaka has made?",
+    "options": [
+      "Some students may prefer silence while studying.",
+      "The students near the windows may have been better at spelling before the experiment started.",
+      "Classical music may help with other subjects but not spelling.",
+      "The classroom might be quieter near the windows."
+    ],
+    "correct": 1
+  },
+  {
+    "questionNo": "Q13",
+    "question": "To qualify for the Global Science Fair finals, students must meet at least one of the following conditions:<ul><li>Score 90% or higher on the science test</li><li>Win a regional science competition</li><li>Receive a teacher recommendation</li></ul>Carlos is organising the finals and reviews the results.<br>He finds that:<ul><li>18 students scored 90% or higher</li><li>10 students won a regional competition</li><li>5 students received a teacher recommendation </li></ul><br><b>Carlos says</b>: “So I should prepare places for 33 students in the finals.”<br><br>Which one of the following sentences shows the mistake Carlos has made?",
+    "options": [
+      "Some students may not want to attend the finals.",
+      "Some students may score higher than 95%.",
+      "Some students may meet more than one condition, so there will be more than 33 students.",
+      "Some students may meet more than one condition, so there will be fewer than 33 students."
+    ],
+    "correct": 3
+  },
+  {
+    "questionNo": "Q14",
+    "question": "Metro City uses traffic cameras to discourage drivers from speeding.<br>Any driver caught speeding must pay a large fine.<br><br>In the past four years, no drivers have been fined for speeding on one major road.<br><br><b>Sofia says</b>: “This shows the traffic cameras are useless. Since no one is fined, the cameras should be removed.”<br><br>Which one of the following sentences shows the mistake Sofia has made?",
+    "options": [
+      "Drivers may slow down because they know the cameras are there.",
+      "Speed limits might change in the future.",
+      "Some drivers may prefer public transport.",
+      "The cameras may need repairs."
+    ],
+    "correct": 0
+  },
+  {
+    "questionNo": "Q15",
+    "question": "To qualify for the European Coding Camp, students must meet at least one of the following conditions:<ul><li>Win a school coding contest</li><li>Score above 90% in computer science</li><li>Be recommended by a teacher</li></ul>Luca checks the results and finds:<ul><li>9 students won a contest</li><li>14 students scored above 90%</li><li>6 students were recommended</li></ul><br><b>Luca says</b>: “So there will be 29 students at the camp.”<br><br>Which one of the following sentences shows the mistake Luca has made?",
+    "options": [
+      "Some students may choose not to attend the camp.",
+      "Some students may meet more than one condition, so there will be more than 29 students.",
+      "Some students may meet more than one condition, so there will be fewer than 29 students.",
+      "Some students may score 100%."
+    ],
+    "correct": 2
+  }
+]
+
+
+        window.onload = () => {
+            renderButtons();
+            renderStory();
+            renderQuestion();
+        };
+
+        function renderButtons() {
+            const container = document.getElementById('questionButtons');
+            container.innerHTML = '';
+            data.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.innerText = item.questionNo;
+                btn.className = 'qBtn' + (index === currentIndex ? ' active' : '');
+                btn.onclick = () => {
+                    currentIndex = index;
+                    selectedAnswer = null;
+                    renderStory();
+                    renderQuestion();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderStory() {
+    const storyContent = document.getElementById('storyContent');
+    const q = data[currentIndex];
+
+    // Display QUESTION instead of story
+    storyContent.innerHTML = `
+        
+        <p style="font-size:1.5rem;  text-align:left;">
+            ${q.question}
+        </p>
+    `;
+}
+
+
+
+        function renderQuestion() {
+            const questionContent = document.getElementById('questionContent');
+            const finalScreen = document.getElementById('finalScreen');
+
+            if (currentIndex >= data.length) {
+    questionContent.style.display = 'none';
+    finalScreen.style.display = 'flex';
+
+    // Enable full screen final view
+    document.querySelector('.activity').classList.add('fullscreen-final');
+
+    return;
+}
+
+
+            const q = data[currentIndex];
+            let html = '';
+
+            
+            html += `<div class="optionGrid">`;
+            
+            q.options.forEach((opt, idx) => {
+                html += `<button class="optionBtn" onclick="handleOptionClick(${idx})">${opt}</button>`;
+            });
+
+            html += `</div>`;
+            html += `<div class="feedbackSection">
+                        <p class="feedbackText" id="feedbackText"></p>
+                        <button class="nextBtn" id="nextBtn" style="display:none;" onclick="handleNext()">Next</button>
+                     </div>`;
+
+            questionContent.innerHTML = html;
+            questionContent.style.display = 'block';
+            finalScreen.style.display = 'none';
+            renderButtons();
+        }
+
+function handleOptionClick(index) {
+    if (selectedAnswer !== null) return;
+
+    selectedAnswer = index;
+    const q = data[currentIndex];
+    const feedback = document.getElementById('feedbackText');
+    const nextBtn = document.getElementById('nextBtn');
+    const optionBtns = document.querySelectorAll('.optionBtn');
+
+    const correctSound = document.getElementById('correctSound');
+    const wrongSound = document.getElementById('wrongSound');
+
+    optionBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+    if (index === q.correct) {
+        // ✅ Correct answer
+        correctSound.currentTime = 0;
+        correctSound.play();
+
+        optionBtns[index].classList.add('correct');
+        feedback.innerHTML = `<span class='emoji'>✅</span> Correct! Great job!`;
+        feedback.style.color = '#4CAF50';
+
+        nextBtn.innerText = currentIndex + 1 < data.length ? 'Next' : 'Finish';
+        nextBtn.style.display = 'block';
+    } else {
+        // ❌ Wrong answer
+        wrongSound.currentTime = 0;
+        wrongSound.play();
+
+        optionBtns[index].classList.add('incorrect');
+        feedback.innerHTML = `<span class='emoji'>❌</span> Try again!`;
+        feedback.style.color = '#f44336';
+
+        optionBtns.forEach((btn, idx) => {
+            if (idx !== index) btn.style.pointerEvents = 'auto';
+        });
+
+        selectedAnswer = null;
+    }
+}
+
+        function handleNext() {
+            if (currentIndex + 1 < data.length) {
+                currentIndex++;
+                selectedAnswer = null;
+                renderStory();
+                renderQuestion();
+            } else {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+    </script>
+</body>
+
+</html>
